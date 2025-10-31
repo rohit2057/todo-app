@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Todo\CreateTodoAction;
 use App\Models\Todo;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TodoController extends Controller
@@ -26,16 +28,9 @@ class TodoController extends Controller
         return view('edit', compact('todo'));
     }
 
-    public function add(Request $request)
+     public function add(Request $request, CreateTodoAction $createTodo): RedirectResponse
     {
-        $request->validate([
-            'title' => 'required|string|max:200',
-            'description' => 'nullable|string',
-            'date' => 'nullable|date',
-            'is_completed' => 'boolen',
-        ]);
-
-        Todo::create($request->all());
+        $createTodo->execute($request->only(['title', 'description', 'date', 'is_completed']));
 
         return redirect()->route('index')->with('success', 'todo created successfully');
     }
@@ -63,4 +58,6 @@ class TodoController extends Controller
         return redirect()->route('index')->with('success', 'Todo updated successfully!');
 
     }
+
+  
 }
